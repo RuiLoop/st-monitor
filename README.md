@@ -18,7 +18,6 @@ ST Monitor 是一个面向 Stripchat 主播的直播监控与录制工具，提�
 
 ## 环境要求
 
-- Go 1.27 或兼容版本
 - 可访问 Stripchat 的网络环境
 - 可选代理：支持 HTTP/HTTPS 代理
 - 可选封装工具：`ffmpeg` 或 `MP4Box`
