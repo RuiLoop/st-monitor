@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ST 录制控制台</title>
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
+    <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+<div id="confirmModal" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <h3 id="confirmTitle" class="modal-title">确认操作</h3>
+        <p id="confirmMsg" class="modal-msg"></p>
+        <div class="modal-actions">
+            <button type="button" id="confirmCancelBtn" class="btn-secondary">取消</button>
+            <button type="button" id="confirmOkBtn">确定</button>
+        </div>
+    </div>
+</div>
+<div class="container">
+    <div class="header">
+        <h1>ST 录制控制台</h1>
+        <div class="controls">
+            <span id="streamState" class="live-dot offline">SSE 连接中</span>
+            <button class="btn-secondary" onclick="refreshOnce()">手动拉取</button>
+            <span id="lastSync">未同步</span>
+        </div>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <div class="label">正在录制</div>
+            <div class="value" id="statActive" style="color:#4ade80">0</div>
+        </div>
+        <div class="card">
+            <div class="label">当前任务数</div>
+            <div class="value" id="statTotal">0</div>
+        </div>
+        <div class="card">
+            <div class="label">累计分片数</div>
+            <div class="value" id="statSegs">0</div>
+        </div>
+        <div class="card">
+            <div class="label">累计写入大小</div>
+            <div class="value" id="statBytes">0.00 MB</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="header" style="margin-bottom:14px">
+            <h2 style="margin:0;font-size:17px">ST 监控</h2>
+            <form id="monitorForm" class="controls">
+                <input id="monitorName" placeholder="输入主播用户名" required>
+                <button id="monitorSubmitBtn" type="submit">添加监控</button>
+            </form>
+        </div>
+        <div id="monitorList" class="empty">尚未添加监控主播</div>
+    </div>
+</div>
+
+<script src="/assets/app.js" defer></script>
+</body>
+</html>

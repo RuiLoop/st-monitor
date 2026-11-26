@@ -1,0 +1,8 @@
+.DS_Store
+.idea/
+bin/
+gpt-mdown
+recordings/
+out/
+monitors.json
+model-cache.json

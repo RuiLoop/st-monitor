@@ -1,0 +1,101 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.goos }}-${{ matrix.goarch }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+          - goos: linux
+            goarch: arm64
+          - goos: windows
+            goarch: amd64
+          - goos: windows
+            goarch: arm64
+          - goos: darwin
+            goarch: amd64
+          - goos: darwin
+            goarch: arm64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build
+        shell: bash
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: "0"
+        run: |
+          set -euo pipefail
+
+          binary="st-monitor"
+          if [ "$GOOS" = "windows" ]; then
+            binary="${binary}.exe"
+          fi
+
+          mkdir -p dist
+          build_version="${GITHUB_REF_NAME:-dev}"
+          go build -trimpath -ldflags="-s -w -X main.version=${build_version}" -o "dist/${binary}" .
+
+          package="st-monitor-${GOOS}-${GOARCH}"
+          if [ "$GOOS" = "windows" ]; then
+            (cd dist && zip -q "../${package}.zip" "$binary")
+          else
+            tar -C dist -czf "${package}.tar.gz" "$binary"
+          fi
+
+          mkdir -p packages
+          mv "${package}.zip" packages/ 2>/dev/null || true
+          mv "${package}.tar.gz" packages/ 2>/dev/null || true
+          ls -l packages
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: st-monitor-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: packages/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: packages/*
