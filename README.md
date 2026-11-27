@@ -28,25 +28,16 @@ ST Monitor 是一个面向 Stripchat 主播的直播监控与录制工具，提�
 
 ## 快速开始
 
-从项目根目录运行：
+在命令行终端运行：
 
 ```bash
-go run . \
-  -addr 127.0.0.1:8135 \
-  -out-dir out
+./st-monitor -proxy http://127.0.0.1:7890
 ```
 
 启动后访问：
 
 ```text
 http://127.0.0.1:8135
-```
-
-构建可执行文件：
-
-```bash
-go build -o bin/st-monitor .
-./bin/st-monitor
 ```
 
 ## 命令行参数
@@ -76,28 +67,6 @@ go run . -h
 
 封装完成后，最终 MP4 位于 `-out-dir` 指定的目录。录制中的碎片位于该目录下的 `.partial` 子目录。
 
-`monitors.json` 支持兼容旧格式（用户名数组）和当前格式：
-
-```json
-{
-  "items": [
-    {
-      "username": "example_username",
-      "model_id": 123456,
-      "auto_record": true
-    }
-  ]
-}
-```
-
-## 测试
-
-运行全部 Go 测试：
-
-```bash
-go test ./...
-```
-
 ## 常见问题
 
 ### 无法访问 Stripchat 或收到 HTTP 403
@@ -112,15 +81,6 @@ go test ./...
 - 停止或异常结束后会进入转封装状态。
 - 确保磁盘空间充足，并检查日志中的 ffmpeg、MP4Box 或 Go 原生封装错误。
 
-### 如何禁用代理
-
-传入空代理参数：
-
-```bash
-go run . -proxy ''
-```
-
-注意：程序仍会读取系统代理环境变量，因此无法通过代理配置参数完全取消环境代理行为。
 
 ## 许可证
 
