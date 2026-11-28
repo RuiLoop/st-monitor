@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://v3.wails.io/schemas/wails.v3.json
+version: 3
+project:
+  name: st-monitor
+  product_name: ST Monitor
+  identifier: com.ruiloop.stmonitor
+  version: 1.0.0
+  icon: build/appicon.png
+windows:
+  icon: build/windows/icon.ico
+linux:
+  icon: build/linux/appicon.png
+frontend:
+  disabled: true
+build:
+  tags: [desktop]
+  environment:
+    GOTOOLCHAIN: auto
+darwin:
+  icon: build/darwin/icons.icns
+  info_plist: build/darwin/Info.plist
+  signing:
+    identity: "-"
+profiles:
+  macos-arm64:
+    targets:
+      darwin/arm64:
+        sign: true

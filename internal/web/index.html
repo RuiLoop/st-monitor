@@ -21,6 +21,25 @@
         </div>
     </div>
 </div>
+<button id="desktopSettingsButton" class="desktop-settings-button" type="button" hidden aria-label="桌面设置">⚙ 设置</button>
+<div id="desktopSettingsModal" class="modal-backdrop" hidden>
+    <form id="desktopSettingsForm" class="modal-dialog settings-dialog" role="dialog" aria-modal="true" aria-labelledby="desktopSettingsTitle">
+        <h3 id="desktopSettingsTitle" class="modal-title">桌面设置</h3>
+        <p class="modal-msg">修改后将重启录制服务，当前录制任务会停止。</p>
+        <label for="desktopProxy">代理地址（可选）</label>
+        <input id="desktopProxy" type="url" placeholder="http://127.0.0.1:7890" autocomplete="url">
+        <label for="desktopOutDir">录制保存目录</label>
+        <div class="settings-directory">
+            <input id="desktopOutDir" type="text" required autocomplete="off">
+            <button id="desktopChooseDirectory" class="btn-secondary" type="button">选择目录</button>
+        </div>
+        <p id="desktopSettingsError" class="settings-error" role="alert" hidden></p>
+        <div class="modal-actions">
+            <button id="desktopSettingsCancel" class="btn-secondary" type="button">取消</button>
+            <button id="desktopSettingsSave" type="submit">保存并重启</button>
+        </div>
+    </form>
+</div>
 <div class="container">
     <div class="header">
         <h1>ST 录制控制台</h1>

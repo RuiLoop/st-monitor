@@ -9,9 +9,11 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
+	"st-monitor/internal/appdata"
 	"st-monitor/internal/config"
 	"st-monitor/internal/httpclient"
 	"st-monitor/internal/monitor"
@@ -33,6 +35,17 @@ func main() {
 		return
 	}
 
+	dataDir, err := appdata.RelativeDirectory()
+	if err != nil {
+		log.Printf("初始化应用数据目录失败: %v", err)
+		os.Exit(1)
+	}
+	monitorStorePath := filepath.Join(dataDir, "monitors.json")
+	if err := appdata.MigrateFile("monitors.json", monitorStorePath); err != nil {
+		log.Printf("迁移旧监控列表失败: %v", err)
+		os.Exit(1)
+	}
+
 	client, err := httpclient.New(*proxyAddr, 20*time.Second)
 	if err != nil {
 		log.Printf("初始化 HTTP 客户端失败: %v", err)
@@ -43,7 +56,7 @@ func main() {
 	defer stop()
 	keys := config.MouflonKeys()
 	svc := service.NewRecordingService(client, keys, *outDir, 3*time.Second)
-	monitors, err := monitor.NewWithStore(client, svc, "monitors.json")
+	monitors, err := monitor.NewWithStore(client, svc, monitorStorePath)
 	if err != nil {
 		log.Printf("加载监控列表失败: %v", err)
 		os.Exit(1)

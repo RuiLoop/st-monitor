@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ST Monitor 启动设置</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font: 15px system-ui, sans-serif;
+        background: #111827;
+        color: #e5e7eb;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 28px;
+      }
+
+      main {
+        width: min(100%, 560px);
+        padding: 32px;
+        border: 1px solid #374151;
+        border-radius: 16px;
+        background: #1f2937;
+        box-shadow: 0 24px 60px #0005;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 24px;
+      }
+
+      .intro {
+        margin: 0 0 28px;
+        color: #9ca3af;
+        line-height: 1.6;
+      }
+
+      label {
+        display: block;
+        margin: 18px 0 8px;
+        font-weight: 600;
+      }
+
+      input {
+        width: 100%;
+        min-height: 42px;
+        padding: 10px 12px;
+        border: 1px solid #4b5563;
+        border-radius: 8px;
+        background: #111827;
+        color: inherit;
+        font: inherit;
+      }
+
+      input:focus {
+        outline: 2px solid #60a5fa;
+        outline-offset: 1px;
+      }
+
+      .directory {
+        display: flex;
+        gap: 8px;
+      }
+
+      .directory input {
+        min-width: 0;
+      }
+
+      button {
+        min-height: 42px;
+        padding: 9px 16px;
+        border: 1px solid #4b5563;
+        border-radius: 8px;
+        background: #374151;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      button:hover:not(:disabled) {
+        background: #4b5563;
+      }
+
+      button:disabled {
+        cursor: wait;
+        opacity: 0.65;
+      }
+
+      .continue {
+        width: 100%;
+        margin-top: 28px;
+        border-color: #2563eb;
+        background: #2563eb;
+        font-weight: 600;
+      }
+
+      .continue:hover:not(:disabled) {
+        background: #1d4ed8;
+      }
+
+      #error {
+        margin: 16px 0 0;
+        color: #fca5a5;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>ST Monitor</h1>
+      <p class="intro">启动控制台前，请设置代理地址和录制文件的保存目录。</p>
+      <form id="settingsForm">
+        <label for="proxy">代理地址（可选）</label>
+        <input id="proxy" name="proxy" type="url" placeholder="http://127.0.0.1:7890" value="{{.Proxy}}" autocomplete="url" />
+
+        <label for="outDir">录制保存目录</label>
+        <div class="directory">
+          <input id="outDir" name="outDir" type="text" value="{{.OutDir}}" autocomplete="off" required />
+          <button id="chooseDirectory" type="button">选择目录</button>
+        </div>
+
+        <p id="error" role="alert" hidden></p>
+        <button id="continueButton" class="continue" type="submit">保存并启动</button>
+      </form>
+    </main>
+    <script>
+      const form = document.getElementById("settingsForm");
+      const proxyInput = document.getElementById("proxy");
+      const outDirInput = document.getElementById("outDir");
+      const chooseButton = document.getElementById("chooseDirectory");
+      const continueButton = document.getElementById("continueButton");
+      const errorMessage = document.getElementById("error");
+
+      function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.hidden = !message;
+      }
+
+      async function postJSON(path, payload) {
+        const response = await fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || `请求失败（${response.status}）`);
+        }
+        return result;
+      }
+
+      chooseButton.addEventListener("click", async () => {
+        showError("");
+        chooseButton.disabled = true;
+        try {
+          const result = await postJSON("/desktop/select-output-dir", {
+            directory: outDirInput.value,
+          });
+          if (result.path) {
+            outDirInput.value = result.path;
+          }
+        } catch (error) {
+          showError(error.message || "选择目录失败");
+        } finally {
+          chooseButton.disabled = false;
+        }
+      });
+
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        showError("");
+        continueButton.disabled = true;
+        chooseButton.disabled = true;
+        continueButton.textContent = "正在启动…";
+        try {
+          await postJSON("/desktop/start", {
+            proxy: proxyInput.value.trim(),
+            out_dir: outDirInput.value.trim(),
+          });
+          window.location.replace("/");
+        } catch (error) {
+          showError(error.message || "启动失败");
+          continueButton.disabled = false;
+          chooseButton.disabled = false;
+          continueButton.textContent = "保存并启动";
+        }
+      });
+    </script>
+  </body>
+</html>

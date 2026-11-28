@@ -40,6 +40,33 @@ ST Monitor 是一个面向 Stripchat 主播的直播监控与录制工具，提�
 http://127.0.0.1:8135
 ```
 
+## 桌面版
+
+桌面版使用 Wails 3.1，将现有 Go Web handler 直接接入原生 WebView，不额外监听本地端口。命令行版仍可按上面的方式单独运行。
+
+先安装 Wails 3 CLI：
+
+```bash
+go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+```
+
+开发和构建桌面版：
+
+```bash
+cd cmd/desktop
+export WAILS_EXP_USE_WAKE=1
+wails3 dev
+wails3 build macos-arm64
+```
+
+Wails 需要各操作系统对应的原生 WebView 构建依赖。桌面版的 JSON 数据保存在系统用户配置目录下的 `st-monitor` 子目录中，包括 `monitors.json`、`model-cache.json` 和 `desktop-settings.json`；旧版工作目录中的 `model-cache.json` 会迁入此处。命令行版则将 `monitors.json` 和 `model-cache.json` 保存在启动目录下的 `./data/` 中；旧版放在启动目录根部的 JSON 文件会迁入 `./data/`，不会覆盖已有文件。桌面程序首次启动时需要设置代理地址和录制保存目录；之后启动将直接进入控制台。可在控制台左下角的“设置”按钮中修改这两项；设置有变化时会保存并重启录制服务。`-proxy` 和 `-out-dir` 启动参数可用于覆盖本次启动设置；桌面版不需要设置 `-addr`。
+
+关闭桌面窗口时，程序会先停止所有录制任务并等待 MP4 封装完成，然后退出。
+
+macOS arm64 构建使用 ad-hoc 签名以避免未签名应用导致的“已损坏”提示，但没有 Apple Developer ID 签名或公证；首次打开时 macOS 仍可能显示安全确认。
+
+录制文件保存在默认目录或通过 `-out-dir`、桌面设置指定的目录中。
+
 ## 命令行参数
 
 | 参数 | 默认值 | 说明 |

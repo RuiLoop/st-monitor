@@ -1,8 +1,10 @@
 .DS_Store
 .idea/
 bin/
+/cmd/desktop/.wails/
 gpt-mdown
 recordings/
 out/
 monitors.json
 model-cache.json
+/data/

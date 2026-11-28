@@ -545,3 +545,44 @@
             justify-content: flex-end;
             gap: 10px;
         }
+        .desktop-settings-button {
+            position: fixed;
+            left: 20px;
+            bottom: 20px;
+            z-index: 900;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+        .settings-dialog {
+            max-width: 520px;
+        }
+        .settings-dialog label {
+            display: block;
+            margin: 14px 0 7px;
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .settings-dialog input {
+            width: 100%;
+            min-width: 0;
+        }
+        .settings-directory {
+            display: flex;
+            gap: 8px;
+        }
+        .settings-error {
+            margin: 12px 0 0;
+            color: #fca5a5;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .settings-error[hidden] { display: none; }
+        .settings-dialog .modal-actions {
+            margin-top: 20px;
+        }
+        @media (max-width: 640px) {
+            .desktop-settings-button {
+                left: 14px;
+                bottom: 14px;
+            }
+        }

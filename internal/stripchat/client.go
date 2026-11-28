@@ -21,7 +21,11 @@ type Status struct {
 }
 
 func Check(ctx context.Context, client *http.Client, username string) (Status, error) {
-	return checkWithIDCache(ctx, client, username, persistentIDCache())
+	cache, err := persistentIDCache()
+	if err != nil {
+		return Status{}, fmt.Errorf("初始化主播 ID 缓存失败: %w", err)
+	}
+	return checkWithIDCache(ctx, client, username, cache)
 }
 
 func checkWithIDCache(ctx context.Context, client *http.Client, username string, cache *modelIDCache) (Status, error) {
@@ -78,7 +82,11 @@ func CheckWithModelID(ctx context.Context, client *http.Client, username string,
 }
 
 func fetchBroadcast(ctx context.Context, client *http.Client, username string, modelID int64) (Status, error) {
-	return fetchBroadcastWithCache(ctx, client, username, modelID, persistentIDCache())
+	cache, err := persistentIDCache()
+	if err != nil {
+		return Status{}, fmt.Errorf("初始化主播 ID 缓存失败: %w", err)
+	}
+	return fetchBroadcastWithCache(ctx, client, username, modelID, cache)
 }
 
 func fetchBroadcastWithCache(ctx context.Context, client *http.Client, username string, modelID int64, cache *modelIDCache) (Status, error) {

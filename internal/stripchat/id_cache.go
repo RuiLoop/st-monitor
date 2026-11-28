@@ -40,13 +40,19 @@ func newModelIDCache(path string) *modelIDCache {
 var (
 	defaultIDCacheOnce sync.Once
 	defaultIDCache     *modelIDCache
+	defaultIDCacheErr  error
 )
 
-func persistentIDCache() *modelIDCache {
+func persistentIDCache() (*modelIDCache, error) {
 	defaultIDCacheOnce.Do(func() {
-		defaultIDCache = newModelIDCache("model-cache.json")
+		cachePath, err := persistentIDCachePath()
+		if err != nil {
+			defaultIDCacheErr = err
+			return
+		}
+		defaultIDCache = newModelIDCache(cachePath)
 	})
-	return defaultIDCache
+	return defaultIDCache, defaultIDCacheErr
 }
 
 func (c *modelIDCache) getOrFetch(ctx context.Context, username string, fetchID func() (int64, error), fetchPreview func(int64) (string, error)) (modelCacheEntry, error) {

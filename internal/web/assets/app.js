@@ -99,6 +99,105 @@
         });
     }
 
+    const desktopSettingsButton = document.getElementById('desktopSettingsButton');
+    const desktopSettingsModal = document.getElementById('desktopSettingsModal');
+    const desktopSettingsForm = document.getElementById('desktopSettingsForm');
+    const desktopProxyInput = document.getElementById('desktopProxy');
+    const desktopOutDirInput = document.getElementById('desktopOutDir');
+    const desktopSettingsError = document.getElementById('desktopSettingsError');
+    const desktopSettingsSave = document.getElementById('desktopSettingsSave');
+    const desktopChooseDirectory = document.getElementById('desktopChooseDirectory');
+
+    async function readDesktopSettings() {
+        const response = await fetch('/desktop/settings', { cache: 'no-store' });
+        if (response.status === 404) return null;
+        if (!response.ok) throw new Error('无法读取桌面设置');
+        return response.json();
+    }
+
+    readDesktopSettings().then(settings => {
+        if (settings) desktopSettingsButton.hidden = false;
+    }).catch(err => {
+        console.error('读取桌面设置接口失败:', err);
+    });
+
+    desktopSettingsButton.addEventListener('click', async () => {
+        desktopSettingsError.hidden = true;
+        try {
+            const settings = await readDesktopSettings();
+            desktopProxyInput.value = settings.proxy || '';
+            desktopOutDirInput.value = settings.out_dir || '';
+            desktopSettingsModal.hidden = false;
+            desktopProxyInput.focus();
+        } catch (err) {
+            showToast(err.message || '读取桌面设置失败', 'error');
+        }
+    });
+
+    function closeDesktopSettings() {
+        desktopSettingsModal.hidden = true;
+    }
+
+    document.getElementById('desktopSettingsCancel').addEventListener('click', closeDesktopSettings);
+    desktopSettingsModal.addEventListener('click', event => {
+        if (event.target === desktopSettingsModal) closeDesktopSettings();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !desktopSettingsModal.hidden) closeDesktopSettings();
+    });
+
+    desktopChooseDirectory.addEventListener('click', async () => {
+        desktopSettingsError.hidden = true;
+        desktopChooseDirectory.disabled = true;
+        try {
+            const response = await fetch('/desktop/select-output-dir', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ directory: desktopOutDirInput.value })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || '选择目录失败');
+            if (result.path) desktopOutDirInput.value = result.path;
+        } catch (err) {
+            desktopSettingsError.textContent = err.message || '选择目录失败';
+            desktopSettingsError.hidden = false;
+        } finally {
+            desktopChooseDirectory.disabled = false;
+        }
+    });
+
+    desktopSettingsForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        desktopSettingsError.hidden = true;
+        desktopSettingsSave.disabled = true;
+        desktopChooseDirectory.disabled = true;
+        try {
+            const response = await fetch('/desktop/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    proxy: desktopProxyInput.value.trim(),
+                    out_dir: desktopOutDirInput.value.trim()
+                })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || '保存桌面设置失败');
+            if (!result.changed) {
+                closeDesktopSettings();
+                showToast('设置没有变化', 'info');
+                return;
+            }
+            showToast('设置已保存，正在重启录制服务', 'success');
+            window.setTimeout(() => window.location.reload(), 500);
+        } catch (err) {
+            desktopSettingsError.textContent = err.message || '保存桌面设置失败';
+            desktopSettingsError.hidden = false;
+        } finally {
+            desktopSettingsSave.disabled = false;
+            desktopChooseDirectory.disabled = false;
+        }
+    });
+
     async function stopRecording(modelName, btn) {
         const confirmed = await showConfirm({
             title: '停止录制',
